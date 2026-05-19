@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pink Expense Tracker</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Arial, Helvetica, sans-serif;
+
+    }
+
+   body{
+   background-image: url("pink sea.jpg");
+   background-size: cover;
+   background-position: center;
+   background-repeat: no-repeat;
+   min-height:100vh;
+  color:#444;
+}
+
+    .hidden{
+      display:none;
+    }
+
+    /* NAVBAR */
+
+    .navbar{
+      width:100%;
+      background:white;
+      padding:15px 25px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      box-shadow:0 3px 10px rgba(255,105,180,0.15);
+      position:sticky;
+      top:0;
+      z-index:100;
+    }
+
+    .piggy-logo{
+      width:250px;
+      height:150px;
+      object-fit:contain;
+      display:block;
+      margin:10px auto 25px auto;
+    }
+
+    .hamburger{
+      font-size:28px;
+      cursor:pointer;
+      color:#ff4f8b;
+    }
+
+    /* SIDEBAR */
+
+    .sidebar{
+      position:fixed;
+      top:0;
+      right:-250px;
+      width:250px;
+      height:100%;
+      background:white;
+      box-shadow:-5px 0 15px rgba(0,0,0,0.1);
+      transition:0.3s;
+      padding:25px;
+      z-index:200;
+    }
+
+    .sidebar.active{
+      right:0;
+    }
+
+    .sidebar h2{
+      color:#ff4f8b;
+      margin-bottom:25px;
+    }
+
+    .sidebar button{
+      width:100%;
+      margin-bottom:15px;
+    }
+
+    /* CONTAINER */
+
+    .container{
+      width:95%;
+      max-width:100%;
+      margin:auto;
+      padding:25px;
+    }
+
+    .card{
+     width:100%;
+     min-height:80vh;
+     background:white;
+     border-radius:20px;
+     padding:50px;
+     box-shadow:0 10px 25px rgba(255,105,180,0.1);
+
+     display:flex;
+     flex-direction:column;
+     justify-content:space-between;
+
+     /* FIX EXPENSE HISTORY LAYOUT ONLY */
+    #historyPage .card{
+    justify-content:flex-start;
+    }
+    }
+    
+    h1{
+     text-align:center;
+     color:#ff4f8b;
+    margin-bottom:25px;
+  }
+
+/* ONLY EXPENSE HISTORY PAGE */
+    #historyPage h1{
+    margin-bottom:30px;
+  }
+
+    #historyPage .controls{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+  }
+
+    #historyPage .controls input{
+    flex:1;
+  }
+
+
+    /* AUTH */
+
+    .auth-box{
+      max-width:400px;
+      margin:70px auto;
+      text-align: center;
+
+    }
+
+    input, select{
+      width:100%;
+      padding:12px;
+      border:1px solid #ffc2d7;
+      border-radius:12px;
+      margin-bottom:15px;
+      background:#fff8fb;
+      outline:none;
+    }
+
+    input:focus, select:focus{
+      border-color:#ff69b4;
+    }
+
+     /* INPUT ERROR STYLE */
+      .input-error{
+      border:2px solid red !important;
+      color:red;
+    }
+
+      .input-error::placeholder{
+      color:red;
+    }
+
+      .password-container{
+      position:relative;
+      width:100%;
+      margin-bottom:15px;
+    }
+
+      .password-container input{
+      width:100%;
+      padding-right:45px;
+      margin-bottom:0;
+    }
+
+      .eye-icon{
+      position:absolute;
+      right:15px;
+      top:50%;
+      transform:translateY(-50%);
+      cursor:pointer;
+      font-size:18px;
+     color:#ff4f8b;
+      user-select:none;
+    }
+
+    button{
+      padding:12px;
+      border:none;
+      border-radius:12px;
+      background:#ff69b4;
+      color:white;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    button:hover{
+      background:#ff4f8b;
+    }
+
+    .switch{
+      text-align:center;
+      margin-top:15px;
+    }
+
+    .switch span{
+      color:#ff4f8b;
+      cursor:pointer;
+      font-weight:bold;
+    }
+
+    .error{
+      color:red;
+      text-align:center;
+      margin-bottom:15px;
+      font-size:14px;
+    }
+
+    /* DASHBOARD */
+
+    .expense-form{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+      gap:15px;
+      margin-bottom:20px;
+    }
+
+    .summary{
+     display:flex;
+     justify-content:space-between;
+     flex-wrap:wrap;
+     gap:10px;
+     background:#fff0f6;
+     padding:15px;
+     border-radius:15px;
+     margin-top:auto;
+    font-weight:bold;
+    
+    }
+    /* HISTORY */
+
+    #historyPage .controls input{   
+    flex:1;
+
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      overflow:hidden;
+      border-radius:15px;
+    }
+
+    th{
+      background:#ff69b4;
+      color:white;
+      padding:14px;
+      text-align:left;
+    }
+
+    td{
+      padding:14px;
+      border-bottom:1px solid #ffe0ec;
+    }
+
+    tr:hover{
+      background:#fff7fa;
+    }
+
+    .delete-btn{
+      background:#ff4d6d;
+      padding:8px 12px;
+    }
+
+    .empty{
+      text-align:center;
+      padding:20px;
+      color:#888;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- LOGIN PAGE -->
+  <div id="authPage">
+
+    <div class="auth-box card">
+
+      <h1>Personal Expense Tracker</h1>
+
+      <img src="kitty.jpg" class="piggy-logo">
+
+      <div class="error" id="authError"></div>
+
+      <!-- SIGNUP -->
+      <div id="signupForm">
+
+        <input type="text" id="signupUsername" placeholder="Username">
+
+        <div class="password-container">
+
+  <input
+    type="password"
+    id="signupPassword"
+    placeholder="Password"
+  >
+
+  <span class="eye-icon"
+    onclick="toggleSignupPassword()">
+    👁
+  </span>
+
+</div>
+
+        <button onclick="signUp()">Sign Up</button> 
+
+        <div class="switch">
+          Already have an account?
+          <span onclick="showLogin()">Login</span>
+        </div>
+
+      </div>
+
+      <!-- LOGIN -->
+      <div id="loginForm" class="hidden">
+
+        <input type="text" id="loginUsername" placeholder="Username">
+
+        <div class="password-container">
+
+  <input
+    type="password"
+    id="loginPassword"
+    placeholder="Password"
+  >
+
+  <span class="eye-icon"
+    onclick="toggleLoginPassword()">
+    👁
+  </span>
+
+</div>
+    <button onclick="login()">Login</button>
+
+<div class="switch">
+  <span onclick="forgotPassword()">
+    Forgot Password?
+  </span>
+</div>
+
+<div class="switch">
+  No account yet?
+  <span onclick="showSignup()">Sign Up</span>
+</div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appPage" class="hidden">
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+
+      <div class="logo">Expense Tracker</div>
+
+      <div class="hamburger" onclick="toggleMenu()">
+        ☰
+      </div>
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+
+      <h2>Menu</h2>
+
+      <button onclick="showDashboard()">Dashboard</button>
+
+      <button onclick="showHistory()">Expense History</button>
+
+      <button onclick="logout()">Logout</button>
+
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="container" id="dashboardPage">
+
+      <div class="card">
+
+        <h1>Add Expense</h1>
+
+        <div class="error" id="expenseError"></div>
+
+        <div class="expense-form">
+
+         <input 
+          type="text" 
+          id="title" 
+          placeholder="Expense Title"
+          oninput="validateTitle()">
+
+          <input 
+          type="text" 
+          id="amount" 
+          placeholder="Amount"
+          oninput="validateAmount()">
+
+          <select id="category">
+            <option value="">Category</option>
+            <option>Food</option>
+            <option>Transportation</option>
+            <option>Shopping</option>
+            <option>Bills</option>
+            <option>Entertainment</option>
+            <option>Others</option>
+          </select>
+
+          <input type="date" id="date">
+
+          <input
+              type="number"
+              id="dailyBudget"
+              placeholder="Set Daily Budget"
+          >
+
+          <button onclick="addExpense()">Add Expense</button>
+
+        </div>
+
+        <div class="summary">
+
+          <div>Total Expenses:
+            <span id="totalExpenses">0</span>
+          </div>
+
+          <div>Total Amount:
+            ₱<span id="totalAmount">0.00</span>
+          </div>
+
+          <div>Remaining Budget:
+            ₱<span id="remainingBudget">0.00</span>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- HISTORY PAGE -->
+    <div class="container hidden" id="historyPage">
+
+      <div class="card">
+
+        <h1>Expense History</h1>
+
+        <div class="controls">
+
+          <input type="text"
+                 id="searchInput"
+                 placeholder="Search expense">
+
+          <button onclick="searchExpense()">Search</button>
+
+          <button onclick="sortByAmount()">
+            Sort by Amount
+          </button>
+
+          <button onclick="sortByDate()">
+            Sort by Date
+          </button>
+
+          <button onclick="showAll()">
+            Show All
+          </button>
+
+        </div>
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Amount</th>
+              <th>Category</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody id="expenseList"></tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    // STORAGE
+    let users =
+      JSON.parse(localStorage.getItem("users")) || [];
+
+    let expenses =
+      JSON.parse(localStorage.getItem("expenses")) || [];
+
+    let currentUser =
+      localStorage.getItem("currentUser");
+
+    // AUTO LOGIN
+    if(currentUser){
+      openApp();
+    }
+
+    // MENU
+    function toggleMenu(){
+
+      document
+        .getElementById("sidebar")
+        .classList.toggle("active");
+    }
+
+   // AUTH SWITCH
+function showLogin(){
+
+  document
+    .getElementById("signupForm")
+    .classList.add("hidden");
+
+  document
+    .getElementById("loginForm")
+    .classList.remove("hidden");
+}
+
+function showSignup(){
+
+  document
+    .getElementById("loginForm")
+    .classList.add("hidden");
+
+  document
+    .getElementById("signupForm")
+    .classList.remove("hidden");
+}
+
+
+// VALIDATE TITLE
+function validateTitle(){
+
+  const title =
+    document.getElementById("title");
+
+  const titlePattern = /^[A-Za-z\s]*$/;
+
+  if(!titlePattern.test(title.value)){
+
+    title.classList.add("input-error");
+
+    title.value =
+      title.value.replace(/[^A-Za-z\s]/g, "");
+
+    title.placeholder = "Letters only";
+
+  }else{
+
+    title.classList.remove("input-error");
+
+    title.placeholder = "Expense Title";
+  }
+}
+
+
+// VALIDATE AMOUNT
+function validateAmount(){
+
+  const amount =
+    document.getElementById("amount");
+
+  const amountPattern = /^[0-9.]*$/;
+
+  if(!amountPattern.test(amount.value)){
+
+    amount.classList.add("input-error");
+
+    amount.value =
+      amount.value.replace(/[^0-9.]/g, "");
+
+    amount.placeholder = "Numbers only";
+
+  }else{
+
+    amount.classList.remove("input-error");
+
+    amount.placeholder = "Amount";
+  }
+}
+
+// SIGN UP
+function signUp(){
+  try{
+
+    const username =
+      document.getElementById("signupUsername")
+      .value.trim();
+
+    const password =
+      document.getElementById("signupPassword")
+      .value.trim();
+
+    if(username === "" || password === ""){
+      throw new Error("All fields are required.");
+    }
+
+    // USERNAME MUST CONTAIN LETTERS
+    const hasLetters = /[a-zA-Z]/.test(username);
+
+    if(!hasLetters){
+      throw new Error(
+        "Username must contain letters and cannot be numbers only."
+      );
+    }
+
+    // LINEAR SEARCH
+    for(let i=0; i<users.length; i++){
+
+      if(users[i].username === username){
+        throw new Error("Username already exists.");
+      }
+    }
+
+    users.push({username,password});
+
+    localStorage.setItem(
+      "users",
+      JSON.stringify(users)
+    );
+
+      console.log(
+  localStorage.getItem("users")
+    );
+
+    alert("Account Created!");
+
+    showLogin();
+
+  }
+  catch(error){
+
+    document.getElementById("authError")
+    .textContent = error.message;
+  }
+}
+
+
+
+// LOGIN
+function login(){
+
+  try{
+
+    const username =
+      document.getElementById("loginUsername")
+      .value.trim();
+
+    const password =
+      document.getElementById("loginPassword")
+      .value.trim();
+
+    if(username === "" || password === ""){
+      throw new Error("All fields are required.");
+    }
+
+    // USERNAME MUST CONTAIN LETTERS
+    const hasLetters = /[a-zA-Z]/.test(username);
+
+    if(!hasLetters){
+      throw new Error(
+        "Username must contain letters and cannot be numbers only."
+      );
+    }
+
+    let found = false;
+
+    // LINEAR SEARCH
+    for(let i=0; i<users.length; i++){
+
+      if(
+        users[i].username === username &&
+        users[i].password === password
+      ){
+        found = true;
+        break;
+      }
+    }
+
+    if(!found){
+      throw new Error("Invalid account.");
+    }
+
+    localStorage.setItem(
+      "currentUser",
+      username
+    );
+
+    currentUser = username;
+
+    openApp();
+
+  }
+  catch(error){
+
+    document.getElementById("authError")
+    .textContent = error.message;
+  }
+}
+
+    function openApp(){
+
+      document
+        .getElementById("authPage")
+        .classList.add("hidden");
+
+      document
+        .getElementById("appPage")
+        .classList.remove("hidden");
+
+      displayExpenses(expenses);
+    }
+
+    // LOGOUT
+    function logout(){
+
+      localStorage.removeItem("currentUser");
+
+      location.reload();
+    }
+
+    // PAGE SWITCH
+    function showDashboard(){
+
+      document
+        .getElementById("dashboardPage")
+        .classList.remove("hidden");
+
+      document
+        .getElementById("historyPage")
+        .classList.add("hidden");
+
+      toggleMenu();
+    }
+
+    function showHistory(){
+
+      document
+        .getElementById("historyPage")
+        .classList.remove("hidden");
+
+      document
+        .getElementById("dashboardPage")
+        .classList.add("hidden");
+
+      toggleMenu();
+
+      displayExpenses(expenses);
+    }
+
+    // ADD EXPENSE
+    // ADD EXPENSE
+function addExpense(){
+
+  try{
+
+    const title =
+      document.getElementById("title")
+      .value.trim();
+
+    const amount =
+      document.getElementById("amount")
+      .value.trim();
+
+    const category =
+      document.getElementById("category")
+      .value;
+
+    const date =
+      document.getElementById("date")
+      .value;
+
+    const dailyBudget =
+      document.getElementById("dailyBudget")
+      .value;
+
+    if(
+  title === "" ||
+  amount === "" ||
+  category === "" ||
+  date === "" ||
+  dailyBudget === ""
+)
+    {
+      throw new Error("All fields are required.");
+    }
+
+    // TITLE VALIDATION
+    const titlePattern = /^[A-Za-z\s]+$/;
+
+    if(!titlePattern.test(title)){
+      throw new Error(
+        "Expense title must contain letters only."
+      );
+    }
+
+    // AMOUNT VALIDATION
+    const amountPattern = /^[0-9]+(\.[0-9]+)?$/;
+
+    if(!amountPattern.test(amount)){
+      throw new Error(
+        "Amount must contain numbers only."
+      );
+    }
+
+    if(parseFloat(amount) <= 0){
+      throw new Error("Invalid amount.");
+    }
+
+    const expense = {
+
+      id: Date.now(),
+      user: currentUser,
+      title,
+      amount: parseFloat(amount),
+      category,
+      date
+    };
+
+    // ADD EXPENSE
+    expenses.push(expense);
+
+    // DAILY BUDGET LIMIT
+    // USER DAILY BUDGET
+const dailyLimit = parseFloat(dailyBudget);
+
+// SAVE BUDGET
+localStorage.setItem(
+  "dailyBudget",
+  dailyLimit
+);
+
+    let dailyTotal = 0;
+
+    // COMPUTE DAILY TOTAL
+    for(let i = 0; i < expenses.length; i++){
+
+      if(
+        expenses[i].user === currentUser &&
+        expenses[i].date === date
+      ){
+        dailyTotal += expenses[i].amount;
+      }
+    }
+
+    // WARNING ALERT
+    // WARNING ALERT
+// WARNING ALERT
+if(dailyTotal > dailyLimit){
+
+  const warningBox = document.createElement("div");
+
+  warningBox.style.position = "fixed";
+  warningBox.style.top = "50%";
+  warningBox.style.left = "50%";
+  warningBox.style.transform = "translate(-50%, -50%)";
+
+  warningBox.style.background = "white";
+  warningBox.style.padding = "30px";
+  warningBox.style.borderRadius = "20px";
+
+  warningBox.style.boxShadow =
+    "0 10px 25px rgba(0,0,0,0.3)";
+
+  warningBox.style.zIndex = "9999";
+
+  warningBox.style.textAlign = "center";
+
+  warningBox.innerHTML = `
+    <h2 style="color:#ff4f8b; margin-bottom:15px;">
+      ⚠ Budget Exceeded
+    </h2>
+
+    <p style="margin-bottom:20px; font-size:16px;">
+      Your daily expenses exceeded ₱3000.
+    </p>
+
+    <button id="closeWarning"
+      style="
+        background:#ff4f8b;
+        color:white;
+        border:none;
+        padding:10px 20px;
+        border-radius:10px;
+        cursor:pointer;
+      ">
+      Okay
+    </button>
+  `;
+
+  document.body.appendChild(warningBox);
+
+  document
+    .getElementById("closeWarning")
+    .onclick = function(){
+
+      warningBox.remove();
+    };
+}
+    // SAVE TO LOCAL STORAGE
+    localStorage.setItem(
+      "expenses",
+      JSON.stringify(expenses)
+    );
+
+      console.log(
+    localStorage.getItem("expenses")
+    );
+
+    // REFRESH DISPLAY
+    displayExpenses(expenses);
+
+   if(dailyTotal <= dailyLimit){
+  alert("Expense Added!");
+}
+
+    // CLEAR INPUTS
+    document.getElementById("title").value = "";
+    document.getElementById("amount").value = "";
+    document.getElementById("category").value = "";
+    document.getElementById("date").value = "";
+
+  }
+  catch(error){
+
+    document.getElementById("expenseError")
+    .textContent = error.message;
+  }
+}
+
+
+    // DISPLAY
+    function displayExpenses(data){
+
+      const expenseList =
+        document.getElementById("expenseList");
+
+      expenseList.innerHTML = "";
+
+      const userExpenses =
+        data.filter(
+          expense => expense.user === currentUser
+        );
+
+      let total = 0;
+
+      if(userExpenses.length === 0){
+
+        expenseList.innerHTML = `
+          <tr>
+            <td colspan="5" class="empty">
+              No expenses found.
+            </td>
+          </tr>
+        `;
+      }
+
+      userExpenses.forEach(expense => {
+
+        total += expense.amount;
+
+        expenseList.innerHTML += `
+
+          <tr>
+
+            <td>${expense.title}</td>
+
+            <td>₱${expense.amount.toFixed(2)}</td>
+
+            <td>${expense.category}</td>
+
+            <td>${expense.date}</td>
+
+            <td>
+              <button class="delete-btn"
+                onclick="deleteExpense(${expense.id})">
+                Delete
+              </button>
+            </td>
+
+          </tr>
+        `;
+      });
+
+      document.getElementById("totalExpenses")
+      .textContent = userExpenses.length;
+
+      document.getElementById("totalAmount")
+      .textContent = total.toFixed(2);
+
+      const savedBudget =
+        localStorage.getItem("dailyBudget") || 0;
+
+      const remaining =
+        savedBudget - total;
+
+      document.getElementById("remainingBudget")
+      .textContent = remaining.toFixed(2);
+     }
+
+    // DELETE
+    function deleteExpense(id){
+
+      expenses =
+        expenses.filter(
+          expense => expense.id !== id
+        );
+
+      localStorage.setItem(
+        "expenses",
+        JSON.stringify(expenses)
+      );
+
+      displayExpenses(expenses);
+    }
+
+    // SEARCH
+    function searchExpense(){
+
+      const keyword =
+        document.getElementById("searchInput")
+        .value.toLowerCase();
+
+      let results = [];
+
+      // LINEAR SEARCH
+      for(let i=0; i<expenses.length; i++){
+
+        if(
+          expenses[i].user === currentUser &&
+          (
+            expenses[i].title
+            .toLowerCase()
+            .includes(keyword)
+
+            ||
+
+            expenses[i].category
+            .toLowerCase()
+            .includes(keyword)
+          )
+        ){
+          results.push(expenses[i]);
+        }
+      }
+
+      displayExpenses(results);
+    }
+
+    // BUBBLE SORT
+    function sortByAmount(){
+
+      let sorted =
+        expenses.filter(
+          expense => expense.user === currentUser
+        );
+
+      for(let i=0; i<sorted.length; i++){
+
+        for(let j=0; j<sorted.length-i-1; j++){
+
+          if(
+            sorted[j].amount >
+            sorted[j+1].amount
+          ){
+
+            let temp = sorted[j];
+
+            sorted[j] = sorted[j+1];
+
+            sorted[j+1] = temp;
+          }
+        }
+      }
+
+      displayExpenses(sorted);
+    }
+
+    // DATE SORT
+    function sortByDate(){
+
+      let sorted =
+        expenses.filter(
+          expense => expense.user === currentUser
+        );
+
+      sorted.sort(
+        (a,b)=>
+        new Date(a.date)-new Date(b.date)
+      );
+
+      displayExpenses(sorted);
+    }
+
+    // SHOW ALL
+    function showAll(){
+      displayExpenses(expenses);
+    }
+
+
+    // SIGNUP PASSWORD TOGGLE
+function toggleSignupPassword(){
+
+  const password =
+    document.getElementById("signupPassword");
+
+  if(password.type === "password"){
+
+    password.type = "text";
+
+  }else{
+
+    password.type = "password";
+  }
+}
+
+// LOGIN PASSWORD TOGGLE
+function toggleLoginPassword(){
+
+  const password =
+    document.getElementById("loginPassword");
+
+  if(password.type === "password"){
+
+    password.type = "text";
+
+  }else{
+
+    password.type = "password";
+  }
+}
+
+
+// FORGOT PASSWORD
+function forgotPassword(){
+
+  const username =
+    document.getElementById("loginUsername")
+    .value.trim();
+
+  if(username === ""){
+
+    alert("Enter your username first.");
+    return;
+  }
+
+  let foundUser = null;
+
+  for(let i = 0; i < users.length; i++){
+
+    if(users[i].username === username){
+
+      foundUser = users[i];
+      break;
+    }
+  }
+
+  if(foundUser){
+
+    alert(
+      "Your password is: " +
+      foundUser.password
+    );
+
+  }else{
+
+    alert("Username not found.");
+  }
+}
+
+  </script>
+
+</body>
+</html>
